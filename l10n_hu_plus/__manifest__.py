@@ -76,6 +76,6 @@
     'price': 36,
     'summary': "Hungary plus",
     'test': [],
-    'version': "19.0.1.4.0",
+    'version': "19.0.1.4.1",
     'website': "https://mopsz.odoo.com",
 }

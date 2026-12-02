@@ -1,9 +1,9 @@
 <?xml version="1.0" encoding="utf-8"?>
 <odoo>
     <template name="l10n.hu.plus.report.invoice.document.inherit" id="report_invoice_document_inherit" inherit_id="account.report_invoice_document" priority="36">
-        <!-- Document type -->
-        <xpath expr="//t[@t-set='layout_document_title']" position="replace">
-            <t t-set="layout_document_title">
+        <!-- Document type: override title only for HU companies (multi-company safe) -->
+        <xpath expr="//t[@t-set='layout_document_title']" position="after">
+            <t t-if="o.company_id.account_fiscal_country_id.code == 'HU'" t-set="layout_document_title">
                 <t t-if="o.l10n_hu_document_type or (o.state == 'draft' and o.l10n_hu_proforma_name)">
                     <div name="l10n_hu_invoice_document_type_and_number" class="row mt-1 mb-4 border-bottom">
                         <div name="l10n_hu_invoice_document_type" t-attf-class="#{'col-auto col-6 mw-100' if report_type != 'html' else 'col'}">
@@ -65,31 +65,33 @@
                 </t>
             </t>
         </xpath>
-        <!-- HU+ comments -->
+        <!-- HU+ comments: only for HU companies -->
         <xpath expr="//div[@name='comment']" position="before">
-            <!-- Period -->
-            <div name="l10n_hu_period" class="mb-3" t-if="o.l10n_hu_delivery_period_start and o.l10n_hu_delivery_period_end and o.l10n_hu_delivery_period_summary">
-                <span t-field="o.l10n_hu_delivery_period_summary"/>
-            </div>
-            <!-- Proforma -->
-            <div name="l10n_hu_proforma" class="mb-3" t-if="state != 'draft' and o.l10n_hu_proforma_name">
-                Proforma reference:
-                <span t-field="o.l10n_hu_proforma_name" class="ms-2"/>
-            </div>
-            <!-- Document rate -->
-            <div name="l10n_hu_document_rate" class="mb-3" t-if="o.company_currency_id.name == 'HUF' and o.currency_id != o.company_currency_id and o.l10n_hu_invoice_currency_rate_inverse">
-                Exchange Rate:
-                <span t-field="o.l10n_hu_invoice_currency_rate_inverse" class="ms-1" t-options="{'widget': 'float', 'precision': 2}"/>
-                <span t-field="o.company_currency_id.name"/>/<span t-field="o.currency_id.name"/>
-                <span t-field="o.l10n_hu_invoice_currency_rate_date" class="ms-1"/>
-            </div>
-            <!-- HUF rate -->
-            <div name="l10n_hu_huf_rate" class="mb-3" t-if="o.company_currency_id.name != 'HUF' and o.currency_id.name != 'HUF' and o.company_id.account_fiscal_country_id.code == 'HU'">
-                HUF Rate:
-                <span t-field="o.l10n_hu_huf_rate" class="ms-1" t-options="{'widget': 'float', 'precision': 2}"/>
-                <span t-field="o.l10n_hu_huf_currency.name"/>/<span t-field="o.currency_id.name"/>
-                <span t-field="o.l10n_hu_invoice_currency_rate_date" class="ms-1"/>
-            </div>
+            <t t-if="o.company_id.account_fiscal_country_id.code == 'HU'">
+                <!-- Period -->
+                <div name="l10n_hu_period" class="mb-3" t-if="o.l10n_hu_delivery_period_start and o.l10n_hu_delivery_period_end and o.l10n_hu_delivery_period_summary">
+                    <span t-field="o.l10n_hu_delivery_period_summary"/>
+                </div>
+                <!-- Proforma -->
+                <div name="l10n_hu_proforma" class="mb-3" t-if="state != 'draft' and o.l10n_hu_proforma_name">
+                    Proforma reference:
+                    <span t-field="o.l10n_hu_proforma_name" class="ms-2"/>
+                </div>
+                <!-- Document rate -->
+                <div name="l10n_hu_document_rate" class="mb-3" t-if="o.company_currency_id.name == 'HUF' and o.currency_id != o.company_currency_id and o.l10n_hu_invoice_currency_rate_inverse">
+                    Exchange Rate:
+                    <span t-field="o.l10n_hu_invoice_currency_rate_inverse" class="ms-1" t-options="{'widget': 'float', 'precision': 2}"/>
+                    <span t-field="o.company_currency_id.name"/>/<span t-field="o.currency_id.name"/>
+                    <span t-field="o.l10n_hu_invoice_currency_rate_date" class="ms-1"/>
+                </div>
+                <!-- HUF rate -->
+                <div name="l10n_hu_huf_rate" class="mb-3" t-if="o.company_currency_id.name != 'HUF' and o.currency_id.name != 'HUF'">
+                    HUF Rate:
+                    <span t-field="o.l10n_hu_huf_rate" class="ms-1" t-options="{'widget': 'float', 'precision': 2}"/>
+                    <span t-field="o.l10n_hu_huf_currency.name"/>/<span t-field="o.currency_id.name"/>
+                    <span t-field="o.l10n_hu_invoice_currency_rate_date" class="ms-1"/>
+                </div>
+            </t>
         </xpath>
     </template>
 </odoo>
