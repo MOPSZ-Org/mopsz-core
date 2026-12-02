@@ -811,6 +811,25 @@ class L10nHuPlusAccountMove(models.Model):
         else:
             return super()._get_report_base_filename()
 
+    def _get_invoice_proforma_pdf_report_filename(self) -> str:
+        """Build a unique proforma PDF filename for invoices downloaded without a generated PDF.
+
+        Unnumbered drafts are named after the HU+ proforma name when it exists, otherwise the record ID is added to the standard draft
+        name, so several drafts do not collide in a ZIP download. Numbered invoices keep the standard filename.
+
+        :return: filesystem-safe proforma PDF filename
+        :rtype: str
+        """
+        self.ensure_one()
+        # numbered invoices keep the standard filename
+        if self.name and self.name != "/":
+            return super()._get_invoice_proforma_pdf_report_filename()
+        # unnumbered draft with proforma name
+        if self.l10n_hu_proforma_name:
+            return f"{self.l10n_hu_proforma_name.replace(' ', '_').replace('/', '_')}.pdf"
+        # unnumbered draft without proforma name, the record ID keeps the filename unique
+        return f"{self._get_move_display_name().replace(' ', '_').replace('/', '_')}_{self.id}_proforma.pdf"
+
     @api.model
     def _l10n_hu_zero_clamp_huf_amount(self, amount, threshold=None):
         """Return 0 for technical HUF residuals below the document display threshold."""
