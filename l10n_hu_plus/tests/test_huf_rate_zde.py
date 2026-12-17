@@ -23,7 +23,7 @@ class TestHufRateZde(L10nHuPlusTestCommon):
     - Journal entry compute sets l10n_hu_huf_rate to 0 without calling rate helpers
     - _l10n_hu_get_currency_rate does not divide by zero when invoice_currency_rate is 0
     - HUF-currency entry returns 1.0 from the currency-rate helper
-    - Draft invoice still receives a positive HUF rate (regression)
+    - Draft invoice still receives a positive stored HUF rate (regression)
     """
 
     @classmethod
@@ -60,17 +60,12 @@ class TestHufRateZde(L10nHuPlusTestCommon):
         entry = self._create_misc_entry()
         self.assertFalse(entry.is_invoice(include_receipts=True))
         self.assertFalse(entry.invoice_currency_rate)
-        entry.invalidate_recordset([
-            "l10n_hu_huf_rate",
-            "l10n_hu_huf_currency",
-            "l10n_hu_invoice_currency_rate_date",
-            "l10n_hu_invoice_currency_rate_inverse",
-        ])
-        entry._compute_l10n_hu_currency()
+        entry.invalidate_recordset(["l10n_hu_huf_rate"])
+        entry._compute_l10n_hu_huf_rate()
         self.assertEqual(
             float_compare(entry.l10n_hu_huf_rate, 0.0, precision_rounding=0.0001),
             0,
-            "Non-invoice moves must keep l10n_hu_huf_rate = 0",
+            "Non-invoice moves must store l10n_hu_huf_rate = 0",
         )
 
     # -------------------------------------------------------------------------
@@ -108,7 +103,7 @@ class TestHufRateZde(L10nHuPlusTestCommon):
     # -------------------------------------------------------------------------
 
     def test_draft_invoice_still_computes_positive_huf_rate(self) -> None:
-        """Verify draft invoices still get a positive HUF rate after the guards."""
+        """Verify draft invoices still get a positive stored HUF rate after the guards."""
         date_value = fields.Date.from_string("2024-06-15")
         invoice = self.env["account.move"].create({
             "move_type": "out_invoice",
